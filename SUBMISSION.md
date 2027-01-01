@@ -37,7 +37,7 @@ Recordings never leave the browser.
 The hearing levels come from CDC tests of 15,883 adults. The app splits sound into 20 bands and removes what falls below the listener's threshold. Moonshine, a small open speech model, runs in the browser and writes down what is left. A PyTorch model turns its certainty into the share of words caught.
 
 ## How it was tested
-The Clarity Prediction Challenge published what people with hearing loss typed after hearing sentences. The model was fitted on 3,000 answers and tested on 897 others, from 15 listeners it wasn't trained on. Predicted and real scores had a correlation of 0.78. A typical miss was 26 points.
+The Clarity Prediction Challenge published what people with hearing loss typed after hearing sentences. The model was fitted on 3,000 answers and tested on 897 others, from 15 listeners it wasn't trained on. Predicted and real scores had a correlation of 0.78. The error was about 26 points (root mean square).
 
 ## Challenges
 Comparing transcripts didn't work. When sound is missing, the speech model makes up whole sentences, and that said little about what people catch (correlation 0.31). Asking it how likely the real words were worked much better.

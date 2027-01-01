@@ -15,11 +15,11 @@ Say a medical instruction and find out which words an 80-year-old is likely to m
 ## What it does
 
 - **Translates your voice into an age.** Pick 20s, 60s, 70s or 80+. The right side shows and plays what gets through.
-- **Points at the words to worry about.** In the opening example it's "Three days", which is the part that matters.
+- **Points at the words to worry about.** In the opening example it's "Three days or less", which is the part that matters.
 - **Lets you test a fix.** Raise your voice, or say it another way and compare.
 - **Prints a card.** Large type, risky words underlined, and a question to check they understood.
 
-| A quiet voice | The same words at 20 |
+| A quiet voice: "Three days or less" becomes "We need a lot of it" | Drug names at 20, all correct |
 |---|---|
 | ![](docs/2-quiet-voice.png) | ![](docs/4-same-words-at-20.png) |
 
@@ -49,7 +49,7 @@ The [second Clarity Prediction Challenge](https://claritychallenge.org/docs/cpc2
 | | |
 |---|---|
 | Correlation between predicted and real share of words caught | 0.78 |
-| Typical miss (root mean square) | 25.5 points |
+| Error (root mean square) | 25.5 points |
 | Picks the missed word over a caught one in the same sentence | 67% of the time |
 
 For scale, the [published results](https://claritychallenge.org/docs/cpc2/cpc2_results) run from 25.1 points for the best entry to 28.7 for the standard hearing model beHASPI. This isn't an official entry: the answers were already public, and the three inputs were chosen after looking at them.

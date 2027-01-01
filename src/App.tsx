@@ -15,6 +15,7 @@ type Result = { audio: Float32Array; heard: Heard; caught: number; lost: boolean
 const VOICES = [["Quiet voice", 50], ["Normal voice", 60], ["Raised voice", 70]] as const;
 const TABS = ["20s", "60s", "70s", "80+"];
 const WHITE: [number, number, number] = [255, 255, 255], TINT: [number, number, number] = [244, 241, 234];
+const SMALL = new Set("a an and are as at be by for from in is it its of on or that the their this to was with you your".split(" "));
 const aged = (label: string) => (label === "80+" ? "Listeners 80 and older" : `Listeners in their ${label}`);
 
 /** Chance a listener caught each word. Fitted to answers typed by people with hearing loss. */
@@ -111,7 +112,7 @@ export function App() {
   const same = compare(said, got), sample = samples.find((s) => s.id === source);
   const bare = (w: string) => w.replace(/^[^\w]+|[^\w]+$/g, "");
   const changed = said.map((w, i) => ({ w: bare(w), score: result?.heard.words[i]?.score ?? 0, kept: same.said[i] })).filter((w) => !w.kept)
-    .sort((a, b) => a.score - b.score).slice(0, 4).map((w) => w.w);
+    .sort((a, b) => +SMALL.has(plain(a.w)) - +SMALL.has(plain(b.w)) || a.score - b.score).filter((w, i) => !i || !SMALL.has(plain(w.w))).slice(0, 4).map((w) => w.w);
   const busy = engine.phase === "loading" ? `Loading the speech model, ${Math.round(engine.progress * 100)}%` : "Listening";
 
   return (
