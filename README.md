@@ -43,7 +43,7 @@ flowchart LR
 **The hard part** was that a speech model is an unsteady listener. When sound is missing it makes up words, and the same clip started 5 milliseconds later could give a different sentence.
 
 - To estimate how much gets through, counting the right words in one transcript was a poor guide (correlation 0.31). Asking the model how likely the real sentence was raised that to 0.78.
-- To pick the words to flag, the app takes a vote of five tries. That made a recording flag the same key words when it was replayed through a microphone.
+- To pick the words to flag, the app takes a vote of five tries. Replayed through a simulated microphone, two of the three examples then flagged the same words. The third, a single word, came through clean.
 
 ## How it was tested
 
@@ -56,7 +56,7 @@ The [second Clarity Prediction Challenge](https://claritychallenge.org/docs/cpc2
 | Words the app would flag that listeners missed | 48% of 4,402 |
 | Words it wouldn't flag that listeners missed | 11% of 726 |
 
-The app flags too much on this test, because the clips are noisy and the speech model struggles in noise more than people do. Small words such as "the" are left out of both counts.
+The app flags far too much on this test, 86% of words, because the clips are noisy and the speech model struggles in noise more than people do. So a flag here says little, and a word without one is usually safe. Small words such as "the" are left out of both counts.
 
 For scale, the [published results](https://claritychallenge.org/docs/cpc2/cpc2_results) run from 25.1 points for the best entry to 28.7 for the standard hearing model beHASPI. This isn't an official entry: the answers were already public, and the three inputs were chosen after looking at them.
 

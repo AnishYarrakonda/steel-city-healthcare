@@ -44,6 +44,7 @@ main { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 .tools .main { background: var(--ink); color: #fff; }
 .tools .main:hover:enabled { background: #2c3a35; }
 .tools .main.on, .tools .main.on:hover:enabled { background: var(--mark); }
+.sum p, .credit, .how p, .how li { text-wrap: pretty; }
 .sum a { white-space: nowrap; }
 .tools select { field-sizing: content; height: 44px; padding: 0 8px; margin-left: auto; border-radius: 6px; max-width: 100%; }
 

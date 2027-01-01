@@ -9,7 +9,7 @@ export function About() {
         <div>
           <HearingChart />
           <h3>Take away the sound</h3>
-          <p>Age takes high pitches first, and that is where s, f, t and th live. The CDC tested the hearing of 15,883 adults between 1999 and 2018. The app uses the typical result for each age to remove the parts of your voice that fall below what they can hear.</p>
+          <p>Age takes high pitches first, and that is where s, f, t and th live. The CDC tested the hearing of 15,883 adults between 1999 and 2018. The app uses the typical result for each age to remove the parts of your voice that fall below what they can hear. In a quiet room, typical hearing at 60 or 70 still gets every example. At 80 it doesn't.</p>
         </div>
         <div>
           <TestChart />
@@ -20,7 +20,7 @@ export function About() {
       <h3>What it can't tell you</h3>
       <ul>
         <li>The words on the right are one way to mishear it. A person may hear something else, or use context to get it right.</li>
-        <li>It can warn about a word that gets through. In the same test, listeners missed {Math.round(results.flagged.missed * 100)}% of the words it flagged and {Math.round(results.other.missed * 100)}% of the ones it didn't.</li>
+        <li>It can warn about a word that gets through. In the same test, which was noisy, it flagged {Math.round((results.flagged.words / (results.flagged.words + results.other.words)) * 100)}% of words. Listeners missed {Math.round(results.flagged.missed * 100)}% of those and {Math.round(results.other.missed * 100)}% of the rest.</li>
         <li>It assumes a quiet room and no hearing aid. Clinics are noisier, so expect worse. The people in the test heard British English through hearing aids, in noise.</li>
         <li>It isn't a hearing test. Two people the same age can hear very differently.</li>
       </ul>

@@ -37,12 +37,12 @@ Recordings never leave the browser.
 The hearing levels come from CDC tests of 15,883 adults. The app splits sound into 20 bands and removes what falls below the listener's threshold. Moonshine, a small open speech model, runs in the browser and writes down what is left, five times. Words that most tries lost get flagged. A logistic regression, fitted in PyTorch, turns its certainty into the share of words caught.
 
 ## How it was tested
-The Clarity Prediction Challenge published what people with hearing loss typed after hearing sentences. The model was fitted on 3,000 answers and tested on 897 others, from 15 listeners it wasn't trained on. Predicted and real scores had a correlation of 0.78. The error was about 26 points (root mean square).
+The Clarity Prediction Challenge published what people with hearing loss typed after hearing sentences. The model was fitted on 3,000 answers and tested on 897 others, from 15 listeners. Each was scored by a version that had never seen that person. Predicted and real scores had a correlation of 0.78. The error was about 26 points (root mean square).
 
-The flagged words were tested on the same answers. Listeners missed 48% of the words the app would flag and 11% of the ones it wouldn't.
+The flagged words were tested on the same answers. That test was noisy, and the app flagged 86% of the words, which is too many. Listeners missed 48% of those and 11% of the rest.
 
 ## Challenges
-A speech model is an unsteady listener. When sound is missing it makes up words, and starting the same clip 5 milliseconds later could give a different sentence. Counting the right words in one transcript said little about what people catch (correlation 0.31). Asking how likely the real words were worked much better. For picking the words to flag, a vote of five tries kept them steady.
+A speech model is an unsteady listener. When sound is missing it makes up words, and starting the same clip 5 milliseconds later could give a different sentence. Counting the right words in one transcript said little about what people catch (correlation 0.31). Asking how likely the real words were worked much better. For picking the words to flag, a vote of five tries made the result steadier.
 
 A background noise setting was built and then removed. The speech model failed in noise even with perfect hearing, so its answers would have been wrong.
 

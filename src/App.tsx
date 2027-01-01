@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Mic, Printer, Square, Volume2 } from "lucide-react";
 import hearing from "./hearing.json";
-import samples from "./samples.json";
+import recordings from "./samples.json";
 import model from "./wordmodel.json";
 import { About } from "./About";
 import { MAX_SECONDS, decode, play, record, stop } from "./audio";
@@ -10,8 +10,10 @@ import { listen, modelState, type Heard } from "./speech";
 import { Spectrogram, loudest } from "./Spectrogram";
 import { SMALL, compare, habits, plain, split, unreadable, vote } from "./words";
 
-type Clip = { key: string; audio: Float32Array; text?: string; ids?: number[]; habits?: Record<string, string> };
+type Slips = Record<string, string>;
+type Clip = { key: string; audio: Float32Array; text?: string; ids?: number[]; habits?: Slips };
 type Result = { got: string[]; risky: number[]; caught: number; lost: boolean };
+const samples = recordings as { id: string; name: string; source: string; text: string; ids: number[]; slips: Slips }[];
 const VOICES = [["In a quiet voice", 50], ["In a normal voice", 60], ["In a raised voice", 70]] as const;
 const TABS = ["20s", "60s", "70s", "80+"];
 const WHITE: [number, number, number] = [255, 255, 255], TINT: [number, number, number] = [244, 241, 234];
@@ -24,8 +26,19 @@ function chances(words: Heard["words"]) {
   return words.map((w, i) => 1 / (1 + Math.exp(-(model.bias + model.score * Math.log1p(-w.score) + model.sentence * mean + model.position * (i / words.length)))));
 }
 
+/** The words to double-check, neighbours joined into phrases. Numbers first, then the least certain. */
+function phrases(said: string[], risky: number[]) {
+  if (risky.length > said.length * 0.6) return "all of it";
+  const groups: number[][] = [];
+  for (const i of [...risky].sort((a, b) => a - b)) if (groups.at(-1)?.at(-1) === i - 1) groups.at(-1)!.push(i); else groups.push([i]);
+  const rank = (g: number[]) => (g.some((i) => /\d/.test(plain(said[i]))) ? -1 : Math.min(...g.map((i) => risky.indexOf(i))));
+  groups.sort((a, b) => rank(a) - rank(b));
+  const shown = unique(groups.slice(0, 3).map((g) => bare(g.map((i) => said[i]).join(" ")))), more = groups.slice(3).flat().length;
+  return shown.join(", ") + (more ? ` and ${more} more` : "");
+}
+
 /** Settle what came through. Small words are only worth flagging when nothing else was lost. */
-function settle({ copies, words }: Heard, said: string[], known: Record<string, string>): Result {
+function settle({ copies, words }: Heard, said: string[], known: Slips): Result {
   const p = chances(words), clear = copies.filter((c) => !unreadable(c.text, c.confidence, said.length));
   const caught = p.reduce((a, b) => a + b, 0) / p.length;
   if (clear.length <= copies.length / 2) return { got: [], risky: [], caught, lost: true };
@@ -59,12 +72,12 @@ export function App() {
     const s = samples.find((v) => v.id === source)!;
     open();
     fetch(`/samples/${s.id}.wav`).then((r) => r.arrayBuffer()).then(decode)
-      .then((audio) => live && setClip({ key: s.id, audio, text: s.text, ids: s.ids, habits: {} }))
+      .then((audio) => live && setClip({ key: s.id, audio, text: s.text, ids: s.ids, habits: s.slips }))
       .catch(() => live && setNote("That recording didn't load. Check your connection and pick it again."));
     return () => { live = false; };
   }, [source, open]);
 
-  // Read a new recording clean first. That gives its transcript and the model's own slips, The examples were checked already: the model reads all of them correctly.
+  // Read a new recording clean first. That gives its transcript and the model's own slips, For the examples, its known slips are in samples.json.
   useEffect(() => {
     if (!clip || clip.habits) return;
     let live = true;
@@ -169,7 +182,7 @@ export function App() {
             <Spectrogram audio={reached} peak={scale.peak} at={at?.side === "heard" ? at.at : null} paper={TINT} label="Sound that gets through. Play" onSeek={(t) => hear("heard", t)} />
             <div className="tools">
               <button onClick={() => hear("heard")} disabled={!reached}>{at?.side === "heard" ? <Square /> : <Volume2 />}{at?.side === "heard" ? "Stop" : "Play"}</button>
-              {reached && <span className="hint">Quiet on purpose</span>}
+              {reached && age !== "20s" && <span className="hint">Quiet on purpose</span>}
               <select aria-label="How well they hear for their age" value={worse ? "worse" : "typical"} onChange={(e) => setWorse(e.target.value === "worse")}>
                 <option value="typical">Typical hearing</option><option value="worse">Hears worse than most</option>
               </select>
@@ -178,9 +191,9 @@ export function App() {
 
           {result && (
             <section className="sum">
-              <p className="big">{result.lost ? "Too little came through to write down." : risky.length ? <>Double-check: {unique(risky.map((i) => bare(said[i]))).slice(0, 4).join(", ")}</> : "Every word came through."}</p>
+              <p className="big">{result.lost ? "Too little came through to write down." : risky.length ? <>Double-check: {phrases(said, risky)}</> : "Every word came through."}</p>
               {risky.length > 0 && (
-                <p>Roughly <b>{tenths} in 10</b> words get through. {tenths > 5 ? "These are the ones that may not." : "Start with these."} <a href="#how">How we know</a></p>
+                <p>A person would catch an estimated <b>{tenths} in 10</b> words. The underlined ones are most at risk. <a href="#how">How we know</a></p>
               )}
               {before && (before.lost || was.length > 0) && <p>{before.lost && !result.lost ? "Raising your voice brought the words back." : fixed.length ? <>Raising your voice fixed: <b>{fixed.join(", ")}</b></> : "Raising your voice didn't help here. Try other words, or show it in writing."}</p>}
               <div className="acts">
