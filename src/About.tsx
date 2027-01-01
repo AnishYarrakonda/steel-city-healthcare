@@ -14,7 +14,7 @@ export function About() {
         <div>
           <TestChart />
           <h3>Check it against people</h3>
-          <p>A speech model listens to what is left and writes it down. A second, small model turns its certainty into a share of words caught. That share was tested on {results.sentences} sentences typed out by {results.listeners} people with hearing loss, none of whom it was trained on. Correlation {results.correlation}, where 1 is perfect. A typical miss was {Math.round(results.rmse)} points, mostly in the middle of the chart.</p>
+          <p>A speech model listens to what is left and writes it down. A second, small model turns its certainty into a share of words caught. That share was tested on {results.sentences} sentences typed out by {results.listeners} people with hearing loss, none of whom it was trained on. Correlation {results.correlation}, where 1 is perfect. A typical miss was {Math.round(results.rmse)} points, and it guesses too high in the middle of the chart.</p>
         </div>
       </div>
       <h3>What it can't tell you</h3>

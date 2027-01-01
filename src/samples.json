@@ -25,7 +25,7 @@
 },
 {
 "id":"pills",
-"name":"Other pain relief",
+"name":"Pain relief",
 "source":"Opioid prescribing",
 "text":"Non-opioid options include acetaminophen, ibuprofen, and naproxen.",
 "ids":[
@@ -57,7 +57,7 @@
 },
 {
 "id":"tests",
-"name":"Ask about tests",
+"name":"Tests",
 "source":"Antibiotic RX in hospitals",
 "text":"Ask if tests will be done to be sure the right antibiotic is prescribed, and be sure everyone cleans their hands before touching you.",
 "ids":[

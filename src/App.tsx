@@ -164,7 +164,7 @@ export function App() {
           {result && (
             <section className="sum">
               <p className="big">{result.lost ? "Too little came through to write down." : changed.length ? <>Easy to mishear: {changed.join(", ")}</> : "Every word came through."}</p>
-              {(result.lost || changed.length > 0) && <p>{aged(age)} would catch about <b>{Math.round(result.caught * 100)}%</b> of the words. <a href="#how">How we know</a></p>}
+              {(result.lost || changed.length > 0) && <p>{worse ? "A listener like this" : aged(age)} would catch about <b>{Math.round(result.caught * 100)}%</b> of the words. <a href="#how">How we know</a></p>}
               <div className="acts">
                 {db < 70 && (result.lost || changed.length > 0) && <button onClick={() => setDb(70)}>Try a raised voice</button>}
                 <button onClick={() => window.print()}><Printer />Print it for them</button>
