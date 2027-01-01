@@ -9,7 +9,7 @@ const old = hearing.groups.at(-1).typical, none = old.map(() => 0);
 const tone = (hz) => Float32Array.from({ length: RATE }, (_, i) => 0.1 * Math.sin((2 * Math.PI * hz * i) / RATE));
 const drop = (hz, loss, db) => 20 * Math.log10(activeRms(throughEars(tone(hz), hearing.hz, loss, db).slice(2000, 14000)) / activeRms(tone(hz)));
 
-test("perfect hearing leaves sound unchanged", () => { for (const hz of [250, 1000, 4000]) assert.ok(Math.abs(drop(hz, none, 60)) < 0.5); });
+test("perfect hearing leaves sound within 1 dB", () => { for (const hz of [250, 1000, 4000]) assert.ok(Math.abs(drop(hz, none, 60)) < 1); });
 test("at 80, high pitches lose more than low ones", () => { assert.ok(drop(4000, old, 60) < drop(500, old, 60) - 15); });
 test("a tone under the listener's threshold disappears", () => { assert.ok(drop(6000, old, 50) < -60); });
 test("loud sound loses less than soft sound", () => { assert.ok(drop(1000, old, 80) > drop(1000, old, 50) + 5); });

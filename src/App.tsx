@@ -118,7 +118,7 @@ export function App() {
     <>
       <div className="page">
         <header>
-          <h1>Heard at 80</h1>
+          <h1>Heard at 80 <span>What older patients hear when you talk</span></h1>
           <nav><a href="#how">How it works</a><a href="https://github.com/AnishYarrakonda/steel-city-healthcare">Code</a></nav>
         </header>
         <main>
@@ -134,7 +134,7 @@ export function App() {
             <p className="words" aria-live="polite">
               {taping ? <span className="quiet">Recording, {seconds} of {MAX_SECONDS} seconds</span>
                 : note ? <span className="quiet">{note}</span>
-                : clip?.text ? said.map((w, i) => <span key={i} ><span className={result && !same.said[i] ? "gone" : ""}>{w}</span> </span>)
+                : clip?.text ? said.map((w, i) => <span key={i} ><span className={result && !result.lost && !same.said[i] ? "gone" : ""}>{w}</span> </span>)
                 : <span className="quiet">{clip ? busy : source === "mine" ? "Say one instruction you'd give a patient." : ""}</span>}
             </p>
             <Spectrogram audio={clip?.audio} peak={scale.peak} at={at?.side === "said" ? at.at : null} paper={WHITE} label="Sound as spoken. Play" onSeek={(t) => hear("said", t)} />
@@ -164,20 +164,20 @@ export function App() {
           {result && (
             <section className="sum">
               <p className="big">{result.lost ? "Too little came through to write down." : changed.length ? <>Easy to mishear: {changed.join(", ")}</> : "Every word came through."}</p>
-              <p>{aged(age)} would catch about <b>{Math.round(result.caught * 100)}%</b> of the words. <a href="#how">How we know</a></p>
+              {(result.lost || changed.length > 0) && <p>{aged(age)} would catch about <b>{Math.round(result.caught * 100)}%</b> of the words. <a href="#how">How we know</a></p>}
               <div className="acts">
                 {db < 70 && (result.lost || changed.length > 0) && <button onClick={() => setDb(70)}>Try a raised voice</button>}
                 <button onClick={() => window.print()}><Printer />Print it for them</button>
               </div>
             </section>
           )}
-          {sample && <p className="credit">Recording: “{sample.source}”, a CDC podcast.</p>}
+          {sample && <p className="credit">Source: CDC podcast “{sample.source}”, free at <a href="https://tools.cdc.gov/podcasts/">tools.cdc.gov</a>. CDC doesn't endorse this app.</p>}
         </main>
         <About />
       </div>
       <div className="card" aria-hidden>
-        <p className="say">{said.map((w, i) => <span key={i} ><span className={result && !same.said[i] ? "gone" : ""}>{w}</span> </span>)}</p>
-        <p>Underlined words are easy to mishear. Point to them as you read this aloud.</p>
+        <p className="say">{said.map((w, i) => <span key={i} ><span className={result && !result.lost && !same.said[i] ? "gone" : ""}>{w}</span> </span>)}</p>
+        <p>{result && !result.lost && changed.length > 0 ? "Underlined words are easy to mishear. Point to them as you read this aloud." : "Point to each word as you read this aloud."}</p>
         <p>Then ask: “Can you tell me that back in your own words?”</p>
       </div>
     </>
