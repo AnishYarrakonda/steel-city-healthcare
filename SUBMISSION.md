@@ -27,8 +27,8 @@ In a survey of 100 outpatients aged 60 and over at a hospital in Cork, Ireland, 
 ## What it does
 - Records you, or plays CDC health recordings.
 - Removes the sound that a typical person in their 20s, 60s, 70s or 80s can't hear.
-- Shows which words changed and estimates the share a listener would catch.
-- Lets you raise your voice or reword it, then compare.
+- Lists the words to double-check and estimates the share a listener would catch.
+- Turns the same clip up 10 decibels, like a raised voice, and says which words that fixed.
 - Prints a large-type card with the risky words underlined and a question to check understanding.
 
 Recordings never leave the browser.

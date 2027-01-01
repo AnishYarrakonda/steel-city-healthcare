@@ -22,9 +22,9 @@ export function Spectrogram({ audio, peak, at, label, paper, onSeek }: {
   }, [audio, peak, paper]);
   return (
     <button className="spec" aria-label={label} disabled={!audio}
-      onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); onSeek(e.detail ? Math.max(0, Math.min(0.98, (e.clientX - b.left) / b.width)) : 0); }}>
-      <canvas ref={ref} width={COLS} height={ROWS} />
-      {at !== null && <i style={{ left: `${at * 100}%` }} />}
+      onClick={(e) => { const b = ref.current!.getBoundingClientRect(); onSeek(e.detail ? Math.max(0, Math.min(0.98, (e.clientX - b.left) / b.width)) : 0); }}>
+      <span className="pitch" aria-hidden><span>High</span><span>Low</span></span>
+      <span className="pic"><canvas ref={ref} width={COLS} height={ROWS} />{at !== null && <i style={{ left: `${at * 100}%` }} />}</span>
     </button>
   );
 }

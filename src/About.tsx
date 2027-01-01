@@ -14,7 +14,7 @@ export function About() {
         <div>
           <TestChart />
           <h3>Check it against people</h3>
-          <p>A speech model listens to what is left and writes it down. A second, small model turns its certainty into a share of words caught. That share was tested on {results.sentences} sentences typed out by {results.listeners} people with hearing loss, none of whom it was trained on. Correlation {results.correlation}, where 1 is perfect. Its error was about {Math.round(results.rmse)} points, and it guesses too high in the middle of the chart.</p>
+          <p>A speech model listens to what is left and writes it down. A second, small model turns its certainty into a share of words caught. That share was tested on {results.sentences} sentences typed out by {results.listeners} people with hearing loss. Each was scored by a version that had never seen that person. Correlation {results.correlation}, where 1 is perfect. Its error was about {Math.round(results.rmse)} points, and it guesses too high in the middle of the chart.</p>
         </div>
       </div>
       <h3>What it can't tell you</h3>
@@ -27,7 +27,7 @@ export function About() {
       <h3>Your voice stays here</h3>
       <p>Everything runs in this browser tab. Recordings are never uploaded or saved.</p>
       <footer>
-        <p>Sources: <a href="https://wwwn.cdc.gov/nchs/nhanes/">CDC NHANES hearing tests</a>, <a href="https://zenodo.org/records/17045970">Clarity Prediction Challenge 2</a>, <a href="https://tools.cdc.gov/podcasts/">CDC podcasts</a>, <a href="https://github.com/moonshine-ai/moonshine">Moonshine</a> speech model. Use of CDC recordings doesn't mean CDC endorses this.</p>
+        <p>Sources: <a href="https://wwwn.cdc.gov/nchs/nhanes/">CDC NHANES hearing tests</a>, <a href="https://zenodo.org/records/17045970">Clarity Prediction Challenge 2</a>, <a href="https://tools.cdc.gov/podcasts/">CDC podcasts</a>, <a href="https://github.com/moonshine-ai/moonshine">Moonshine</a> speech model.</p>
         <p>Built by Anish Yarrakonda</p>
       </footer>
     </section>

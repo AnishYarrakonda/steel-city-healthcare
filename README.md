@@ -44,7 +44,7 @@ flowchart LR
 
 ## How it was tested
 
-The [second Clarity Prediction Challenge](https://claritychallenge.org/docs/cpc2/cpc2_intro) published what people with hearing loss typed after hearing a sentence, along with their hearing tests. The model was fitted on 3,000 of those answers and tested on 897 others from 15 listeners, using the challenge's own split. No test listener was in the training data for their part of the test.
+The [second Clarity Prediction Challenge](https://claritychallenge.org/docs/cpc2/cpc2_intro) published what people with hearing loss typed after hearing a sentence, along with their hearing tests. The model was fitted on 3,000 of those answers and tested on 897 others from 15 listeners, using the challenge's own split. No test listener was in the training data for their part of the test. The version in the app was then fitted on all 3,897 answers.
 
 | | |
 |---|---|

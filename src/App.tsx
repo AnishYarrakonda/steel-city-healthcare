@@ -12,11 +12,20 @@ import { compare, habits, plain, split, unreadable } from "./words";
 
 type Clip = { key: string; audio: Float32Array; text?: string; ids?: number[]; habits?: Record<string, string> };
 type Result = { audio: Float32Array; heard: Heard; caught: number; lost: boolean };
-const VOICES = [["Quiet voice", 50], ["Normal voice", 60], ["Raised voice", 70]] as const;
+const VOICES = [["In a quiet voice", 50], ["In a normal voice", 60], ["In a raised voice", 70]] as const;
 const TABS = ["20s", "60s", "70s", "80+"];
 const WHITE: [number, number, number] = [255, 255, 255], TINT: [number, number, number] = [244, 241, 234];
 const SMALL = new Set("a an and are as at be by for from in is it its of on or that the their this to was with you your".split(" "));
-const aged = (label: string) => (label === "80+" ? "Listeners 80 and older" : `Listeners in their ${label}`);
+
+const bare = (w: string) => w.replace(/^[^\w]+|[^\w]+$/g, "");
+const unique = (words: string[]) => [...new Set(words)];
+const read = (r: Result, clip: Clip) => split(r.heard.text).map((w) => clip.habits?.[plain(w)] ?? w);
+
+/** Words that changed, least certain first. Small words only count when nothing else changed. */
+function atRisk(said: string[], kept: boolean[], words: Heard["words"]) {
+  const lost = said.map((_, i) => i).filter((i) => !kept[i]), big = lost.filter((i) => !SMALL.has(plain(said[i])));
+  return (big.length ? big : lost).sort((a, b) => (words[a]?.score ?? 0) - (words[b]?.score ?? 0));
+}
 
 /** Chance a listener caught each word. Fitted to answers typed by people with hearing loss. */
 function chances(words: Heard["words"]) {
@@ -62,7 +71,7 @@ export function App() {
       if (!live) return;
       if (clip.ids) return setClip({ ...clip, habits: habits(split(clip.text!), split(h.text)) });
       const n = split(h.text).length;
-      if (!n || unreadable(h.text, h.confidence, n)) setNote("Couldn't make that out, even before any hearing loss. Try again, closer to the microphone.");
+      if (n < 3 || unreadable(h.text, h.confidence, n)) setNote("Couldn't make that out, even before any hearing loss. Try again, closer to the microphone.");
       else { const c = { ...clip, text: h.text, ids: h.ids, habits: {} }; mine.current = c; setClip(c); }
     }, () => live && setNote("Couldn't read that recording. Try again."));
     return () => { live = false; };
@@ -101,25 +110,28 @@ export function App() {
       const tick = setInterval(() => { const s = (Date.now() - t0) / 1000; setSeconds(Math.floor(s)); if (s >= MAX_SECONDS) tape.stop(); }, 200);
       try {
         const audio = await tape.clip;
-        if (audio.length < 8000) setNote("That was too short. Say a full sentence."); else setClip({ key: `mine-${t0}`, audio });
+        if (audio.length < 24000) setNote("That was too short. Say a full sentence."); else setClip({ key: `mine-${t0}`, audio });
       } catch { setNote("That recording couldn't be read. Try again."); }
       clearInterval(tick); setTaping(undefined);
     } catch { setSource("mine"); open(); setNote("No microphone. Allow it in your browser, or pick one of the recordings above."); }
   }
 
   const said = clip?.text ? split(clip.text) : [];
-  const got = result && !result.lost ? split(result.heard.text).map((w) => clip?.habits?.[plain(w)] ?? w) : [];
+  const got = result && !result.lost ? read(result, clip!) : [];
   const same = compare(said, got), sample = samples.find((s) => s.id === source);
-  const bare = (w: string) => w.replace(/^[^\w]+|[^\w]+$/g, "");
-  const changed = said.map((w, i) => ({ w: bare(w), score: result?.heard.words[i]?.score ?? 0, kept: same.said[i] })).filter((w) => !w.kept)
-    .sort((a, b) => +SMALL.has(plain(a.w)) - +SMALL.has(plain(b.w)) || a.score - b.score).filter((w, i) => !i || !SMALL.has(plain(w.w))).slice(0, 4).map((w) => w.w);
+  const risky = result && !result.lost ? atRisk(said, same.said, result.heard.words) : [];
+  // What the normal voice lost, to show what raising it did.
+  const before = clip?.habits && db > 60 ? cache.current.get(`${clip.key}/${age}/${worse}/60`) : undefined;
+  const was = before && !before.lost ? atRisk(said, compare(said, read(before, clip!)).said, before.heard.words) : [];
+  const fixed = unique(was.filter((w) => !risky.includes(w)).map((i) => bare(said[i])));
+  const share = <b>{Math.round((result?.caught ?? 0) * 100)}%</b>;
   const busy = engine.phase === "loading" ? `Loading the speech model, ${Math.round(engine.progress * 100)}%` : "Listening";
 
   return (
     <>
       <div className="page">
         <header>
-          <h1>Heard at 80 <span>What older patients hear when you talk</span></h1>
+          <h1><img src="/favicon.svg" alt="" width="28" height="28" />Heard at 80 <span>What older patients hear when you talk</span></h1>
           <nav><a href="#how">How it works</a><a href="https://github.com/AnishYarrakonda/steel-city-healthcare">Code</a></nav>
         </header>
         <main>
@@ -135,7 +147,7 @@ export function App() {
             <p className="words" aria-live="polite">
               {taping ? <span className="quiet">Recording, {seconds} of {MAX_SECONDS} seconds</span>
                 : note ? <span className="quiet">{note}</span>
-                : clip?.text ? said.map((w, i) => <span key={i} ><span className={result && !result.lost && !same.said[i] ? "gone" : ""}>{w}</span> </span>)
+                : clip?.text ? said.map((w, i) => <span key={i} ><span className={result && risky.includes(i) ? "gone" : ""}>{w}</span> </span>)
                 : <span className="quiet">{clip ? busy : source === "mine" ? "Say one instruction you'd give a patient." : ""}</span>}
             </p>
             <Spectrogram audio={clip?.audio} peak={scale.peak} at={at?.side === "said" ? at.at : null} paper={WHITE} label="Sound as spoken. Play" onSeek={(t) => hear("said", t)} />
@@ -156,18 +168,22 @@ export function App() {
             <Spectrogram audio={reached} peak={scale.peak} at={at?.side === "heard" ? at.at : null} paper={TINT} label="Sound that gets through. Play" onSeek={(t) => hear("heard", t)} />
             <div className="tools">
               <button onClick={() => hear("heard")} disabled={!reached}>{at?.side === "heard" ? <Square /> : <Volume2 />}{at?.side === "heard" ? "Stop" : "Play"}</button>
+              <span className="hint">Quiet on purpose</span>
               <select aria-label="How well they hear for their age" value={worse ? "worse" : "typical"} onChange={(e) => setWorse(e.target.value === "worse")}>
-                <option value="typical">Typical for their age</option><option value="worse">1 in 4 hear this badly or worse</option>
+                <option value="typical">Typical hearing</option><option value="worse">Hears worse than most</option>
               </select>
             </div>
           </section>
 
           {result && (
             <section className="sum">
-              <p className="big">{result.lost ? "Too little came through to write down." : changed.length ? <>Easy to mishear: {changed.join(", ")}</> : "Every word came through."}</p>
-              {(result.lost || changed.length > 0) && <p>{worse ? "A listener like this" : aged(age)} would catch about <b>{Math.round(result.caught * 100)}%</b> of the words. <a href="#how">How we know</a></p>}
+              <p className="big">{result.lost ? "Too little came through to write down." : risky.length ? <>Double-check: {unique(risky.map((i) => bare(said[i]))).slice(0, 4).join(", ")}</> : "Every word came through."}</p>
+              {(result.lost || risky.length > 0) && (
+                <p>{result.caught > 0.6 ? <>Most words get through, about {share}. {result.lost ? "" : "These are the ones that may not."}</> : <>Only about {share} of the words get through.</>} <a href="#how">How we know</a></p>
+              )}
+              {before && (before.lost || was.length > 0) && <p>{before.lost && !result.lost ? "Raising your voice brought the words back." : fixed.length ? <>Raising your voice fixed: <b>{fixed.join(", ")}</b></> : "Raising your voice didn't help here. Try other words, or show it in writing."}</p>}
               <div className="acts">
-                {db < 70 && (result.lost || changed.length > 0) && <button onClick={() => setDb(70)}>Try a raised voice</button>}
+                {db < 70 && (result.lost || risky.length > 0) && <button onClick={() => setDb(70)}>Try a raised voice</button>}
                 <button onClick={() => window.print()}><Printer />Print it for them</button>
               </div>
             </section>
@@ -177,8 +193,8 @@ export function App() {
         <About />
       </div>
       <div className="card" aria-hidden>
-        <p className="say">{said.map((w, i) => <span key={i} ><span className={result && !result.lost && !same.said[i] ? "gone" : ""}>{w}</span> </span>)}</p>
-        <p>{result && !result.lost && changed.length > 0 ? "Underlined words are easy to mishear. Point to them as you read this aloud." : "Point to each word as you read this aloud."}</p>
+        <p className="say">{said.map((w, i) => <span key={i} ><span className={result && risky.includes(i) ? "gone" : ""}>{w}</span> </span>)}</p>
+        <p>{result && !result.lost && risky.length > 0 ? "Underlined words are easy to mishear. Point to them as you read this aloud." : "Point to each word as you read this aloud."}</p>
         <p>Then ask: “Can you tell me that back in your own words?”</p>
       </div>
     </>
