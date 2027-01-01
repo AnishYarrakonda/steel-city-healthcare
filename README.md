@@ -16,7 +16,7 @@ Say a medical instruction and find out which words an 80-year-old is likely to m
 
 - **Translates your voice into an age.** Pick 20s, 60s, 70s or 80+. The right side shows and plays what gets through.
 - **Points at the words to worry about.** In the opening example it's "Three days or less", which is the part that matters.
-- **Lets you test a fix.** Raise your voice, or say it another way and compare.
+- **Lets you test a fix.** Turn the same clip up 10 decibels, like a raised voice, and it says which words that fixed.
 - **Prints a card.** Large type, risky words underlined, and a question to check they understood.
 
 | A quiet voice: "Three days or less" becomes "We need a lot of it" | Drug names at 20, all correct |
