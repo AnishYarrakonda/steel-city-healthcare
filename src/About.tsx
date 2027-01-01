@@ -14,13 +14,13 @@ export function About() {
         <div>
           <TestChart />
           <h3>Check it against people</h3>
-          <p>A speech model listens to what is left and writes it down. A second, small model turns its certainty into a share of words caught. That share was tested on {results.sentences} sentences typed out by {results.listeners} people with hearing loss. Each was scored by a version that had never seen that person. Correlation {results.correlation}, where 1 is perfect. Its error was about {Math.round(results.rmse)} points, and it guesses too high in the middle of the chart.</p>
+          <p>A speech model listens to what is left and writes it down. It does this five times and flags the words that most tries lost. A second, much smaller model turns its certainty into a share of words caught. That share was tested on {results.sentences} sentences typed out by {results.listeners} people with hearing loss. Each was scored by a version that had never seen that person. Correlation {results.correlation}, where 1 is perfect. Its error was about {Math.round(results.rmse)} points, and it guesses too high in the middle of the chart.</p>
         </div>
       </div>
       <h3>What it can't tell you</h3>
       <ul>
         <li>The words on the right are one way to mishear it. A person may hear something else, or use context to get it right.</li>
-        <li>It is better at judging a whole sentence than picking the exact word. Given one missed and one caught word, it ranks them correctly {Math.round(results.within_sentence * 100)}% of the time.</li>
+        <li>It can warn about a word that gets through. In the same test, listeners missed {Math.round(results.flagged.missed * 100)}% of the words it flagged and {Math.round(results.other.missed * 100)}% of the ones it didn't.</li>
         <li>It assumes a quiet room and no hearing aid. Clinics are noisier, so expect worse. The people in the test heard British English through hearing aids, in noise.</li>
         <li>It isn't a hearing test. Two people the same age can hear very differently.</li>
       </ul>

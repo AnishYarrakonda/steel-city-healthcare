@@ -74,6 +74,10 @@ async function run(encoded: ort.Tensor, samples: number, forced?: number[]) {
   return { ids, scores };
 }
 
+// The model can hear the same clip differently when it starts a few milliseconds later, so it listens
+// several times. These cover one step of its input filters, 24 ms.
+const DELAYS = [0, 80, 160, 240, 320];
+
 /** Token scores folded into one score per word: the word is only as sure as its weakest piece. */
 function perWord(ids: number[], scores: number[]) {
   const words: { text: string; score: number }[] = [];
@@ -87,19 +91,25 @@ function perWord(ids: number[], scores: number[]) {
   return words.filter((w) => /[a-z0-9]/i.test(w.text));
 }
 
-let queue: Promise<unknown> = Promise.resolve();
+let newest = 0, queue: Promise<unknown> = Promise.resolve();
 self.onmessage = ({ data }: MessageEvent<{ id: number; audio: Float32Array; said?: number[] }>) => {
+  newest = data.id;
   queue = queue.then(async () => {
     try {
       await ready;
-      const { last_hidden_state: h } = await encoder.run({ input_values: new ort.Tensor("float32", data.audio, [1, data.audio.length]) });
-      const free = await run(h, data.audio.length);
-      const check = data.said && (await run(h, data.audio.length, [...data.said, END]));
-      self.postMessage({
-        type: "result", id: data.id, ids: free.ids, text: text(free.ids),
-        confidence: free.scores.reduce((a, b) => a + b, 0) / (free.scores.length || 1),
-        words: check ? perWord(data.said!, check.scores) : perWord(free.ids, free.scores),
-      });
+      const copies = [];
+      let words: ReturnType<typeof perWord> = [];
+      for (const delay of DELAYS) {
+        await new Promise((r) => setTimeout(r)); // let newer requests in, and drop this one if there are any
+        if (data.id !== newest) throw new Error("replaced");
+        const audio = new Float32Array(data.audio.length + delay);
+        audio.set(data.audio, delay);
+        const { last_hidden_state: h } = await encoder.run({ input_values: new ort.Tensor("float32", audio, [1, audio.length]) });
+        const { ids, scores } = await run(h, audio.length);
+        copies.push({ ids, text: text(ids), confidence: scores.reduce((a, b) => a + b, 0) / (scores.length || 1) });
+        if (!delay && data.said) words = perWord(data.said, (await run(h, audio.length, [...data.said, END])).scores);
+      }
+      self.postMessage({ type: "result", id: data.id, copies, words });
     } catch (e) { self.postMessage({ type: "error", id: data.id, message: String(e) }); }
   });
 };

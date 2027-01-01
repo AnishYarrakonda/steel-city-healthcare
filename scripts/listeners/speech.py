@@ -31,9 +31,6 @@ def decode(audio, forced=None):
     return ids, scores
 
 
-write_down = lambda audio: decode(audio)[0]
-
-
 def word_scores(audio, ids):
     """One score per word: its least certain token."""
     words = []

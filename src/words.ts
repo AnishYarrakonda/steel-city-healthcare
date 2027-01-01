@@ -11,6 +11,9 @@ export const plain = (w: string) => {
 };
 export const split = (t: string) => t.trim().split(/\s+/).filter((w) => plain(w));
 
+/** Words too small to warn about unless nothing else was lost. */
+export const SMALL = new Set("a an and are as at be by for from in is it its of on or that the their this to was with you your".split(" "));
+
 /**
  * Words the speech model gets wrong even with perfect hearing, such as its own spelling of a
  * drug name. They say nothing about the listener, so later comparisons treat them as correct.
@@ -32,6 +35,18 @@ export function compare(said: string[], got: string[]) {
     if (a[i] === b[j]) { keptA[i++] = true; keptB[j++] = true; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
   }
   return { said: keptA, got: keptB };
+}
+
+/**
+ * Several transcripts of one clip, settled by vote. `best` is the one closest to the majority, where
+ * hiding a loss counts double. A word is lost when most transcripts, or the one shown, lost it.
+ */
+export function vote(said: string[], transcripts: string[][]) {
+  const kept = transcripts.map((t) => compare(said, t).said);
+  const most = said.map((_, i) => kept.filter((k) => !k[i]).length > transcripts.length / 2);
+  const apart = kept.map((k) => k.reduce((n, v, i) => n + (v === most[i] ? (v ? 2 : 1) : 0), 0));
+  const best = Math.max(0, apart.indexOf(Math.min(...apart)));
+  return { lost: most.map((m, i) => m || !kept[best]?.[i]), best };
 }
 
 /** A speech model stuck in a loop, or one that gave up. Its text means nothing, so it isn't shown. */

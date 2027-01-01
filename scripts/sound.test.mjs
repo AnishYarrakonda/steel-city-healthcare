@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RATE, activeRms, throughEars } from "../src/sound.ts";
-import { compare, split, unreadable, habits } from "../src/words.ts";
+import { compare, split, unreadable, habits, vote } from "../src/words.ts";
 import { readFileSync } from "node:fs";
 
 const hearing = JSON.parse(readFileSync(new URL("../src/hearing.json", import.meta.url)));
@@ -20,3 +20,7 @@ test("looping or empty output is not shown as a transcript", () => {
   assert.ok(!unreadable("Three days or less is often enough.", -0.1, 7));
 });
 test("the model's own spelling slips don't count against the listener", () => { assert.deepEqual(habits(["and", "naproxen."], ["and", "neproxine."]), { neproxine: "naproxen." }); });
+test("most listens decide which words are lost, and the closest transcript is shown", () => {
+  const v = vote(split("Three days or less"), ["Created or less", "Greetings or less", "Three days or left"].map(split));
+  assert.deepEqual(v, { lost: [true, true, false, false], best: 0 });
+});

@@ -1,4 +1,6 @@
-export type Heard = { ids: number[]; text: string; confidence: number; words: { text: string; score: number }[] };
+export type Copy = { ids: number[]; text: string; confidence: number };
+/** What the model wrote each time it listened, and how likely it found each intended word. */
+export type Heard = { copies: Copy[]; words: { text: string; score: number }[] };
 type State = { phase: "loading" | "ready" | "failed"; progress: number };
 
 const worker = new Worker(new URL("./speech.worker.ts", import.meta.url), { type: "module" });

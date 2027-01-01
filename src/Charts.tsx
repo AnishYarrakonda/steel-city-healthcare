@@ -48,6 +48,7 @@ export function TestChart() {
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Ten groups of sentences. Predicted and actual: ${results.bins.map((b) => `${pct(b[0])} and ${pct(b[1])}`).join(", ")}.`} fontSize={FONT} onPointerLeave={() => setOn(undefined)}>
           {[0, 0.25, 0.5, 0.75, 1].map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={GRID} /><text x={L - 10} y={y(v) + 4} textAnchor="end" fill={MUTED}>{pct(v)}</text><text x={x(v)} y={H - 24} textAnchor={v === 1 ? "end" : "middle"} fill={MUTED}>{pct(v)}</text></g>)}
           <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fill={MUTED}>Predicted</text>
+          <text x={L + 8} y={T + 18} fill={MUTED}>Caught</text>
           <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} stroke={MUTED} strokeWidth={1} />
           {results.bins.map((b, i) => <g key={i} onPointerEnter={() => setOn(i)}><circle cx={x(b[0])} cy={y(b[1])} r={16} fill="transparent" /><circle cx={x(b[0])} cy={y(b[1])} r={on === i ? 7 : 5.5} fill={MARK} stroke="#fff" strokeWidth={2} /></g>)}
         </svg>

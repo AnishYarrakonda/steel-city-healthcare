@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { spectrogram } from "./sound";
 
-const COLS = 480, ROWS = 72, RANGE = 58;
+const COLS = 960, ROWS = 144, RANGE = 58;
 
 /** A picture of the sound: time runs left to right, pitch bottom to top. Click to play from there. */
 export function Spectrogram({ audio, peak, at, label, paper, onSeek }: {

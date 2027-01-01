@@ -80,7 +80,7 @@ def main():
         print(round(float(d), 2), "|", x["prompt"], "|", x["response"])
     w = fit([r for _, r in pairs])
     json.dump(dict(zip(("bias", "score", "sentence", "position"), [round(float(v), 4) for v in w])), open("src/wordmodel.json", "w"))
-    json.dump(result, open("src/results.json", "w"))
+    json.dump(json.load(open("src/results.json")) | result, open("src/results.json", "w"))
     print(open("src/wordmodel.json").read())
 
 
